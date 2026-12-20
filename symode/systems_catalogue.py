@@ -7,7 +7,7 @@ import sympy as sy
 # arbitrary dimension #
 
 
-def linear(variables: list[sy.Expr], param_name="a"):
+def linear(variables: list[sy.Expr], param_name: str = "a") -> dict[sy.Expr, sy.Expr]:
     """linear system of arbitrary dimension"""
     dynamical_equations = {}
     for var_i in variables:
@@ -18,7 +18,7 @@ def linear(variables: list[sy.Expr], param_name="a"):
     return dynamical_equations
 
 
-def kuramoto(number_of_oscillators=2):
+def kuramoto(number_of_oscillators: int = 2) -> dict[sy.Expr, sy.Expr]:
     """Kuramoto system of arbitrary dimension"""
     phi = sy.symbols("phi")
     omega, epsilon = sy.symbols("omega epsilon")
@@ -42,7 +42,7 @@ def kuramoto(number_of_oscillators=2):
 # 1D #
 
 
-def adler():
+def adler() -> dict[sy.Expr, sy.Expr]:
     """Adler equation (1D)"""
     delta = sy.symbols("Delta")
     eta, epsilon = sy.symbols("eta epsilon")
@@ -53,7 +53,7 @@ def adler():
 # 2D #
 
 
-def stuart_landau():
+def stuart_landau() -> dict[sy.Expr, sy.Expr]:
     """Stuart-Landau model (2D)"""
     x, y = sy.symbols("x y")
     mu, omega, alpha = sy.symbols("mu omega alpha")
@@ -64,7 +64,7 @@ def stuart_landau():
     }
 
 
-def van_der_pol():
+def van_der_pol() -> dict[sy.Expr, sy.Expr]:
     """van der Pol model (2D)"""
     x, y = sy.symbols("x y")
     epsilon = sy.symbols("epsilon")
@@ -72,7 +72,7 @@ def van_der_pol():
     return {x: y, y: -x + epsilon * (1 - x**2) * y}
 
 
-def van_der_pol_lienard():
+def van_der_pol_lienard() -> dict[sy.Expr, sy.Expr]:
     """van der Pol model after Lienard transformation (2D);
     should be replaced by transformations soon"""
     x, y = sy.symbols("x y")
@@ -81,7 +81,7 @@ def van_der_pol_lienard():
     return {x: epsilon * (x - x**3 / 3) - y, y: x}
 
 
-def fitzhugh_nagumo():
+def fitzhugh_nagumo() -> dict[sy.Expr, sy.Expr]:
     """FitzHugh-Nagumo model (2D) (https://doi.org/10.1016/S0006-3495(61)86902-6)"""
     x, y = sy.symbols("x y", real=True)
     a, b, i, tau = sy.symbols("a b I tau")
@@ -89,7 +89,7 @@ def fitzhugh_nagumo():
     return {x: x - x**3 / 3 - y + i, y: (x + a - b * y) / tau}
 
 
-def harmonic_oscillator():
+def harmonic_oscillator() -> dict[sy.Expr, sy.Expr]:
     """harmonic oscillator (2D)"""
     x, y = sy.symbols("x y")
     gamma, omega = sy.symbols("gamma omega")
@@ -97,7 +97,7 @@ def harmonic_oscillator():
     return {x: y, y: -2 * gamma * omega * y - omega**2 * x}
 
 
-def rayleigh():
+def rayleigh() -> dict[sy.Expr, sy.Expr]:
     """Rayleigh oscillator (2D)"""
     x, y = sy.symbols("x y")
     mu, omega = sy.symbols("mu omega")
@@ -105,7 +105,7 @@ def rayleigh():
     return {x: y, y: mu * (1 - y**2) * y - omega * omega * x}
 
 
-def homoclinic():
+def homoclinic() -> dict[sy.Expr, sy.Expr]:
     """homoclinic system (2D); find better name"""
     x, y = sy.symbols("x y")
     mu1, mu2 = sy.symbols("mu_1 mu_2")
@@ -113,7 +113,7 @@ def homoclinic():
     return {x: mu1 * x + y, y: (mu2 - mu1) * y + x**2 - x * y}
 
 
-def infinity_oscillator():
+def infinity_oscillator() -> dict[sy.Expr, sy.Expr]:
     """infinity oscillator (2D)"""
     x, y = sy.symbols("x y")
     omega, kappa, r, alpha = sy.symbols("omega kappa r alpha")
@@ -129,7 +129,7 @@ def infinity_oscillator():
     }
 
 
-def isostable_2d():
+def isostable_2d() -> dict[sy.Expr, sy.Expr]:
     """isostable system (2D)"""
     phi, psi = sy.symbols("phi psi")
     omega, kappa = sy.symbols("omega kappa")
@@ -137,7 +137,7 @@ def isostable_2d():
     return {phi: omega, psi: kappa * psi}
 
 
-def coupled_phase_oscillators():
+def coupled_phase_oscillators() -> dict[sy.Expr, sy.Expr]:
     """coupled phase oscillators (2D)"""
     phi_1, phi_2 = sy.symbols("phi_1 phi_2")
     omega_1, omega_2, epsilon, alpha, i_ext = sy.symbols(
@@ -152,7 +152,7 @@ def coupled_phase_oscillators():
     }
 
 
-def coupled_oscillators_isostable():
+def coupled_oscillators_isostable() -> dict[sy.Expr, sy.Expr]:
     """coupled oscillators after phase-isostable transformation (2D); still needed?"""
     phi, psi = sy.symbols("varphi psi")
     w, eta, eps, i_ext = sy.symbols("Omega eta epsilon I_ext")
@@ -173,7 +173,7 @@ def coupled_oscillators_isostable():
     }
 
 
-def coupled_phase_oscillators_harmonics():
+def coupled_phase_oscillators_harmonics() -> dict[sy.Expr, sy.Expr]:
     """coupled phase oscillators with higher harmonics (2D)"""
     phi_1, phi_2 = sy.symbols("phi_1 phi_2")
     omega_1, omega_2, epsilon, sigma, beta = sy.symbols(
@@ -190,7 +190,7 @@ def coupled_phase_oscillators_harmonics():
     }
 
 
-def oscillator_rok():
+def oscillator_rok() -> dict[sy.Expr, sy.Expr]:
     """Roks oscillator (2D)"""
     x, y = sy.symbols("x y")
     a, b = sy.symbols("a b")
@@ -201,7 +201,7 @@ def oscillator_rok():
 # 3D #
 
 
-def lorenz():
+def lorenz() -> dict[sy.Expr, sy.Expr]:
     """Lorenz system (3D)"""
     x, y, z = sy.symbols("x y z")
     sigma, rho, beta = sy.symbols("sigma rho beta")
@@ -209,7 +209,7 @@ def lorenz():
     return {x: sigma * (y - x), y: x * (rho - z) - y, z: x * y - beta * z}
 
 
-def thomas():
+def thomas() -> dict[sy.Expr, sy.Expr]:
     """Thomas system (3D)"""
     x, y, z = sy.symbols("x y z")
     b = sy.symbols("b")
@@ -217,7 +217,7 @@ def thomas():
     return {x: sy.sin(y) - b * x, y: sy.sin(z) - b * y, z: sy.sin(x) - b * z}
 
 
-def roessler():
+def roessler() -> dict[sy.Expr, sy.Expr]:
     """Roessler system (3D)"""
     x, y, z = sy.symbols("x y z")
     a, b, c = sy.symbols("a b c")
@@ -225,7 +225,7 @@ def roessler():
     return {x: -y - z, y: x + a * y, z: b + z * (x - c)}
 
 
-def hindmarsh_rose():
+def hindmarsh_rose() -> dict[sy.Expr, sy.Expr]:
     """Hindmarsh-Rose system (3D)"""
     x, y, z = sy.symbols("x y z")
     a, b, c, d, r, s, i, x_r = sy.symbols("a b c d r s I x_R")
@@ -237,7 +237,7 @@ def hindmarsh_rose():
     }
 
 
-def isostable_3d():
+def isostable_3d() -> dict[sy.Expr, sy.Expr]:
     """isostable system (3D)"""
     phi, psi_1, psi_2 = sy.symbols("phi psi_1 psi_2")
     omega, kappa_1, kappa_2 = sy.symbols("omega kappa_1 kappa_2")

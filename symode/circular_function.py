@@ -1,10 +1,14 @@
 """Module for circular real functions f: [0,2pi) -> R"""
 
+from collections.abc import Callable
+from typing import Any
+
 import numpy as np
+from numpy.typing import NDArray
 from scipy import optimize
 
 
-def min_sqsum(matrix, y):
+def min_sqsum(matrix: NDArray, y: NDArray) -> NDArray:
     """returns x from overdetermined linear equation matrix*x = y by method of least squares"""
     return np.linalg.solve(matrix.transpose().dot(matrix), matrix.transpose().dot(y))
 
@@ -12,7 +16,7 @@ def min_sqsum(matrix, y):
 class CircularRealFunction:
     """class for circular real functions f: [0,2pi) -> R"""
 
-    def __init__(self, fourier_modes=None) -> None:
+    def __init__(self, fourier_modes: NDArray | None = None) -> None:
         """initialize a CircularRealFunction (default: zero function)"""
         if fourier_modes is None:
             fourier_modes = np.array([0.0])
@@ -24,7 +28,9 @@ class CircularRealFunction:
             # f_k |-> f_k * e^(i*k*phi0))
             self._fourier_modes[n] *= np.exp(1j * n * phi0)
 
-    def shift_with_zero_at(self, value, direction=1, guesses=None) -> None:
+    def shift_with_zero_at(
+        self, value: float, direction: int = 1, guesses: list[float] | None = None
+    ) -> None:
         """shift f such that f(0) = value and sign(f'(0)) = dir"""
         if guesses is None:
             guesses = [0.0, np.pi]
@@ -57,7 +63,9 @@ class CircularRealFunction:
         theta = np.angle(self._fourier_modes[1])
         self.shift_by(phi0 - theta)
 
-    def set_from_data(self, x, y, maximum_mode_number=10):
+    def set_from_data(
+        self, x: NDArray, y: NDArray, maximum_mode_number: int = 10
+    ) -> None:
         """set Fourier modes from data by fitting (method of least squares)"""
         modes = np.zeros(maximum_mode_number + 1, dtype=complex)
         np_x = np.array(x)
@@ -84,14 +92,18 @@ class CircularRealFunction:
         self._fourier_modes = modes
 
     def set_from_function(
-        self, f, maximum_mode_number=10, samples=100, **properties
+        self,
+        f: Callable[..., NDArray],
+        maximum_mode_number: int = 10,
+        samples: int = 100,
+        **properties: Any,
     ) -> None:
         """set Fourier modes by generating data from function"""
         x = np.linspace(0, 2 * np.pi, samples)
         y = f(x, **properties)
         self.set_from_data(x, y, maximum_mode_number=maximum_mode_number)
 
-    def set_from_sincos_modes(self, sincos_modes) -> None:
+    def set_from_sincos_modes(self, sincos_modes: NDArray) -> None:
         """sets the function from modes"""
         maximum_mode_number = int((len(sincos_modes) + 1) / 2)
         non_constant_modes = [
@@ -100,11 +112,11 @@ class CircularRealFunction:
         ]
         self._fourier_modes = np.array([sincos_modes[0]] + non_constant_modes)
 
-    def get_fourier_modes(self) -> np.ndarray:
+    def get_fourier_modes(self) -> NDArray:
         """returns the Fourier modes of the function"""
         return self._fourier_modes
 
-    def get_values_at(self, x):
+    def get_values_at(self, x: NDArray | float) -> NDArray:
         """
         returns Numpy array with the function values of "x" (same size)
         f(x) = f_0 + 2*sum_i=1^N Re(f_i*exp(-ikx))
@@ -124,7 +136,7 @@ class CircularRealFunction:
         )
         return CircularRealFunction(fourier_modes=fourier_modes)
 
-    def get_minimum(self, samples=100):
+    def get_minimum(self, samples: int = 100) -> tuple[float, float]:
         """return argument and value for minimum"""
         x = np.linspace(0, 2.0 * np.pi, samples)
         y = self.get_values_at(x)
@@ -137,7 +149,7 @@ class CircularRealFunction:
 
         return argument, value
 
-    def get_maximum(self, samples=100):
+    def get_maximum(self, samples: int = 100) -> tuple[float, float]:
         """return argument and value for maximum"""
         x = np.linspace(0, 2.0 * np.pi, samples)
         y = self.get_values_at(x)
@@ -150,7 +162,7 @@ class CircularRealFunction:
 
         return argument, value
 
-    def get_threshold(self, x):
+    def get_threshold(self, x: NDArray | float) -> NDArray:
         """return value and sign of derivative for given argument"""
         df = self.get_derivative()
         return np.array([self.get_values_at(x), np.sign(df.get_values_at(x))])

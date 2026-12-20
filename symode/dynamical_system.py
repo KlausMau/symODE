@@ -5,7 +5,7 @@ differential equations.
 
 import copy
 import itertools
-from typing import Literal, NewType
+from typing import Any, Literal, NewType
 
 import numpy as np
 import sympy as sy
@@ -19,7 +19,9 @@ NumericSubstitution = NewType("NumericSubstitution", dict[sy.Symbol, float])
 SymbolicSubstitution = NewType("SymbolicSubstitution", dict[sy.Symbol, sy.Expr])
 
 
-def get_dynamical_equations_from_catalogue(name: str, **params) -> SymbolicSubstitution:
+def get_dynamical_equations_from_catalogue(
+    name: str, **params: Any
+) -> SymbolicSubstitution:
     """returns a dynamical equations dictionary if "name" is found in the catalogue"""
     if hasattr(systems_catalogue, name) is False:
         print(f"{name} is not in the catalogue.")
@@ -46,7 +48,7 @@ class DynamicalSystem:
         self,
         dynamical_equations: str | SymbolicSubstitution,
         numerics_adapter: type[NumericsAdapter] = NumericsAdapter,
-        **params,
+        **params: Any,
     ) -> None:
         """
         dynamical equations are given as "str" or "dict"
@@ -113,7 +115,9 @@ class DynamicalSystem:
 
     # symbolic features
 
-    def get_fixed_points(self, jacobian=False):
+    def get_fixed_points(
+        self, jacobian: bool = False
+    ) -> list[dict[sy.Symbol, sy.Expr]]:
         """
         this function returns the fixed points of the system
 
@@ -136,7 +140,7 @@ class DynamicalSystem:
             )
 
         if jacobian is True:
-            for i, fp in enumerate(fixed_points):
+            for fp in fixed_points:
                 fp.update({"Jacobian": self._jacobian.doit().subs(fp)})
 
         return fixed_points
@@ -197,7 +201,11 @@ class DynamicalSystem:
             [self._dynamical_equations[variable] for variable in self._variables]
         )
         substitution = dict(
-            zip(self._variables, linear_transformation * sy.Matrix(self._variables))
+            zip(
+                self._variables,
+                linear_transformation * sy.Matrix(self._variables),
+                strict=True,
+            )
         )
         vector_field_at_transformed_state = vector_field.subs(
             substitution, simultaneous=True
@@ -206,7 +214,7 @@ class DynamicalSystem:
             linear_transformation * vector_field - vector_field_at_transformed_state
         )
 
-        return dict(zip(self._variables, equation_vector))
+        return dict(zip(self._variables, equation_vector, strict=True))
 
     def get_all_symmetries(self) -> list[sy.Matrix]:
         """return all linear symmetry matrices of the dynamical system"""
@@ -275,7 +283,7 @@ class DynamicalSystem:
         time_instances: NDArray,
         state0: NDArray,
         parameter_values: NumericSubstitution,
-        **kwargs,
+        **kwargs: Any,
     ) -> NDArray:
         system_o1 = self.get_new_system_with_perturbation_variables(order=1)
 
@@ -357,13 +365,13 @@ class DynamicalSystem:
 
     def get_new_system_with_fixed_parameters(
         self, parameter_values: SymbolicSubstitution
-    ):
+    ) -> "DynamicalSystem":
         """returns a new dynamical system with fixed parameter values"""
         return self.set_parameter_value(parameter_values)
 
-    def get_new_system_with_inverted_time(self):
+    def get_new_system_with_inverted_time(self) -> "DynamicalSystem":
         """returns a new dynamical system with inverted time"""
-        new_dynamical_equations = {}
+        new_dynamical_equations = SymbolicSubstitution({})
         for var in self._variables:
             new_dynamical_equations.update({var: -self._dynamical_equations[var]})
         return DynamicalSystem(
@@ -372,8 +380,11 @@ class DynamicalSystem:
         )
 
     def get_new_system_after_transformation(
-        self, new_variables, equations: SymbolicSubstitution, **kwargs
-    ):
+        self,
+        new_variables: list[sy.Symbol],
+        equations: SymbolicSubstitution,
+        **kwargs: Any,
+    ) -> "DynamicalSystem":
         """
         expects list:
         new_variables = [x_new, y_new]
@@ -411,7 +422,9 @@ class DynamicalSystem:
             **kwargs,
         )
 
-    def get_new_system_with_perturbation_variables(self, order: int = 1):
+    def get_new_system_with_perturbation_variables(
+        self, order: int = 1
+    ) -> "DynamicalSystem":
         """construct perturbed dynamical system up to order N
         (0) dot x = F(x)
         (1) dot d_1 = J_F(x)*d_1
@@ -476,8 +489,8 @@ class DynamicalSystem:
         self,
         coupling_function: SymbolicSubstitution,
         coupling_matrix: sy.Matrix | None = None,
-        non_identical_parameters=None,
-    ):
+        non_identical_parameters: list[sy.Symbol] | None = None,
+    ) -> "DynamicalSystem":
         """
         x_i = F_i(x_i) - sum_{j=1}^{N} C_ij G(x_j)
         coupling_matrix:   square matrix with dimension N
@@ -526,8 +539,13 @@ class DynamicalSystem:
     # numerical features
 
     def get_trajectories(
-        self, t_span, state0, parameter_values, max_step=0.01, **kwargs
-    ):
+        self,
+        t_span: tuple[float, float],
+        state0: NDArray,
+        parameter_values: NumericSubstitution,
+        max_step: float = 0.01,
+        **kwargs: Any,
+    ) -> Any:
         """
         Return the trajectories of the dynamical system using "scipy.integrate.solve_ivp".
 
@@ -547,15 +565,15 @@ class DynamicalSystem:
 
     def get_event_based_evolution(
         self,
-        state0,
-        parameter_values,
-        event,
-        event_settings,
-        t_start=0,
-        n_events=10,
-        time_max=100,
-        **kwargs,
-    ):
+        state0: NDArray,
+        parameter_values: NumericSubstitution,
+        event: Any,
+        event_settings: list[tuple[float, NumericSubstitution, Any | None]],
+        t_start: float = 0,
+        n_events: int = 10,
+        time_max: float = 100,
+        **kwargs: Any,
+    ) -> tuple[NDArray, NDArray, list[int]]:
         """
         returns the trajectories for an evolution whose parameters change every time an event is
         found
@@ -607,7 +625,7 @@ class DynamicalSystem:
                 # change state
                 if state_action is None:
 
-                    def state_action(state):
+                    def state_action(state: NDArray) -> NDArray:
                         return state
 
                 # integrate with parameter values changed by the event
@@ -633,12 +651,12 @@ class DynamicalSystem:
     def get_limit_cycle(
         self,
         parameter_values: NumericSubstitution,
-        event,
+        event: Any,
         state0: NDArray,
         t_eq: float = 100,
         samples: int = 1000,
         isostable_expansion_order: Literal[0, 1, 2] = 0,
-        **kwargs,
+        **kwargs: Any,
     ) -> tuple[NDArray, NDArray, dict]:
         """
         currently only for 2D systems
@@ -752,8 +770,14 @@ class DynamicalSystem:
         return sampled_period, isostable_expansion, extras
 
     def get_isochrones_isostables(
-        self, params, event, r=1e-7, t_max=None, kwargs_limit_cycle=None, **kwargs_int
-    ):
+        self,
+        params: NumericSubstitution,
+        event: Any,
+        r: float = 1e-7,
+        t_max: list[float] | None = None,
+        kwargs_limit_cycle: dict | None = None,
+        **kwargs_int: Any,
+    ) -> dict[int, NDArray]:
         """infer phase-isostable structure for 2D system by backward integration"""
 
         if t_max is None:
@@ -819,7 +843,9 @@ class DynamicalSystem:
 
         return states
 
-    def get_isostable_around_focus(self, params):
+    def get_isostable_around_focus(
+        self, params: NumericSubstitution
+    ) -> tuple[dict[sy.Symbol, sy.Expr], Any] | None:
         """returns a function to compute an ellipse around a focus fixed point
 
         Parameters
@@ -862,7 +888,7 @@ class DynamicalSystem:
         p = eigenvectors[0, 0]
         q = eigenvectors[1, 0]
 
-        def ellipse_radius(x):
+        def ellipse_radius(x: NDArray | float) -> NDArray | float:
             term_1 = np.abs(p) ** 2 * np.cos(x) ** 2
             term_2 = np.abs(q) ** 2 * np.sin(x) ** 2
             term_3 = 2 * np.real(p * np.conj(q)) * np.cos(x) * np.sin(x)
@@ -870,7 +896,9 @@ class DynamicalSystem:
 
         return fp[0], ellipse_radius
 
-    def get_isostable_map_at_fixed_points(self, params) -> list:
+    def get_isostable_map_at_fixed_points(
+        self, params: SymbolicSubstitution
+    ) -> list[list[Any]]:
         """returns a function to compute the coordinates for given isostables
 
         Parameters
@@ -919,10 +947,22 @@ class DynamicalSystem:
             d2 = d2_raw / np.dot(c2, d2_raw)
 
             # construct map
-            def isostable_from_x(x, y, d1=d1, d2=d2, fp_np=fp_np):
+            def isostable_from_x(
+                x: float,
+                y: float,
+                d1: NDArray = d1,
+                d2: NDArray = d2,
+                fp_np: NDArray = fp_np,
+            ) -> NDArray:
                 return np.matmul(np.array([d1, d2]), (np.array([x, y]) - fp_np))
 
-            def x_from_isostable_by_a1_a2(a1, a2, fp_np=fp_np, c1=c1, c2=c2):
+            def x_from_isostable_by_a1_a2(
+                a1: float,
+                a2: float,
+                fp_np: NDArray = fp_np,
+                c1: NDArray = c1,
+                c2: NDArray = c2,
+            ) -> NDArray:
                 """complex-conjugate eigenvalues
 
                 Parameters
@@ -936,7 +976,9 @@ class DynamicalSystem:
 
                 return fp_np + c1 * a1 + c2 * a2
 
-            def x_from_isostable_by_r_psi(r, psi, fp_np=fp_np, c1=c1):
+            def x_from_isostable_by_r_psi(
+                r: float, psi: float, fp_np: NDArray = fp_np, c1: NDArray = c1
+            ) -> NDArray:
                 """complex-conjugate eigenvalues
 
                 Parameters
@@ -962,8 +1004,12 @@ class DynamicalSystem:
         return output
 
     def get_time_averaged_jacobian(
-        self, t_span, state0, parameter_values: NumericSubstitution, **kwargs
-    ):
+        self,
+        t_span: tuple[float, float],
+        state0: NDArray,
+        parameter_values: NumericSubstitution,
+        **kwargs: Any,
+    ) -> NDArray:
         """returns the time-averaged Jacobian matrix of the system"""
 
         solution = self.get_trajectories(t_span, state0, parameter_values, **kwargs)
