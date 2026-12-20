@@ -3,20 +3,20 @@ import subprocess
 from pathlib import Path
 
 
-def run_ruff(arguments: list[str]):
+def run_ruff(arguments: list[str]) -> None:
     subprocess.run(["ruff", *arguments], check=True)
 
 
-def autofix():
+def autofix() -> None:
     run_ruff(["format", "."])
     run_ruff(["check", "--fix"])
 
 
-def typecheck():
+def typecheck() -> None:
     subprocess.run(["mypy", "."], check=True)
 
 
-def test():
+def test() -> None:
     subprocess.run(["pytest", "-v", "-ra"], check=True)
 
 
@@ -38,7 +38,7 @@ def notebooks_clear_outputs() -> None:
         )
 
 
-def notebooks():
+def notebooks() -> None:
     output_dir = Path(".notebook-output")
     shutil.rmtree(output_dir, ignore_errors=True)
     output_dir.mkdir()
@@ -61,7 +61,7 @@ def notebooks():
         )
 
 
-def all_checks():
+def all_checks() -> None:
     run_ruff(["format", "--check", "."])
     run_ruff(["check"])
     typecheck()
