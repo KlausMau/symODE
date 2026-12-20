@@ -39,7 +39,7 @@ class DynamicalSystem:
 
     Naming conventions:
     "get_X" returns an output and DO NOT change the object
-    "set_X" can return an output, DO change the object
+    "get_new_system_*" returns a new system and keeps this instance unchanged.
     """
 
     def __init__(
@@ -61,7 +61,7 @@ class DynamicalSystem:
                 dynamical_equations, **params
             )
 
-        self._dynamical_equations = dynamical_equations
+        self._dynamical_equations = SymbolicSubstitution(dict(dynamical_equations))
         self._numerics_adapter = numerics_adapter
         self._set_attributes_from_dynamical_equations()
 
@@ -141,24 +141,34 @@ class DynamicalSystem:
 
         return fixed_points
 
-    def set_parameter_value(self, parameter_values: SymbolicSubstitution) -> None:
-        """modifies the system by replacing parameters"""
+    def set_parameter_value(
+        self, parameter_values: SymbolicSubstitution
+    ) -> "DynamicalSystem":
+        """Return a new dynamical system with substituted parameter values."""
+        new_dynamical_equations = dict(self._dynamical_equations)
         for var in self._variables:
-            new_dynamical_equation = self._dynamical_equations[var].subs(
+            new_dynamical_equations[var] = self._dynamical_equations[var].subs(
                 parameter_values
             )
-            self._dynamical_equations.update({var: new_dynamical_equation})
 
-        self._set_attributes_from_dynamical_equations()
+        return DynamicalSystem(
+            SymbolicSubstitution(new_dynamical_equations),
+            numerics_adapter=self._numerics_adapter,
+        )
 
-    def add_term(self, target_variables: list[sy.Symbol], term: sy.Expr) -> None:
-        """modifies the system by adding terms"""
-
+    def add_term(
+        self, target_variables: list[sy.Symbol], term: sy.Expr
+    ) -> "DynamicalSystem":
+        """Return a new dynamical system with an added term."""
+        new_dynamical_equations = dict(self._dynamical_equations)
         for target_var in target_variables:
-            old_equation = self._dynamical_equations[target_var]
-            self._dynamical_equations.update({target_var: sy.Add(old_equation, term)})
+            old_equation = new_dynamical_equations[target_var]
+            new_dynamical_equations[target_var] = sy.Add(old_equation, term)
 
-        self._set_attributes_from_dynamical_equations()
+        return DynamicalSystem(
+            SymbolicSubstitution(new_dynamical_equations),
+            numerics_adapter=self._numerics_adapter,
+        )
 
     def get_time_derivative_of_observable(self, observable: sy.Expr) -> sy.Expr:
         """returns the time derivative of an observable"""
@@ -218,7 +228,7 @@ class DynamicalSystem:
 
     def _calculate_jacobian(self) -> sy.Matrix:
         """compute Jacobian matrix of system"""
-        jacobian = sy.ones(self._dimension)
+        jacobian = sy.zeros(self._dimension)
         for i, j in itertools.product(range(self._dimension), range(self._dimension)):
             var_i = self._variables[i]
             var_j = self._variables[j]
@@ -229,7 +239,7 @@ class DynamicalSystem:
         """compute Hessian tensor of system"""
         hessian = []
         for variable in self._variables:
-            temp = sy.ones(self._dimension)
+            temp = sy.zeros(self._dimension)
             for i, j in itertools.product(
                 range(self._dimension), range(self._dimension)
             ):
@@ -349,12 +359,7 @@ class DynamicalSystem:
         self, parameter_values: SymbolicSubstitution
     ):
         """returns a new dynamical system with fixed parameter values"""
-        new_system = DynamicalSystem(
-            self._dynamical_equations,
-            numerics_adapter=self._numerics_adapter,
-        )
-        new_system.set_parameter_value(parameter_values)
-        return new_system
+        return self.set_parameter_value(parameter_values)
 
     def get_new_system_with_inverted_time(self):
         """returns a new dynamical system with inverted time"""
@@ -422,7 +427,7 @@ class DynamicalSystem:
                 numerics_adapter=self._numerics_adapter,
             )
 
-        new_dynamical_equations = self._dynamical_equations
+        new_dynamical_equations = SymbolicSubstitution(dict(self._dynamical_equations))
 
         if order < 1:
             return DynamicalSystem(
