@@ -33,23 +33,32 @@ def test_init(test_system):
     assert test_system._dynamical_equations == {variable: parameter * variable}
 
 
-def test_add_term(test_system):
+def test_add_term_returns_new_system_and_keeps_original_unchanged(test_system):
     additional_parameter = sy.symbols("q")
-    test_system.add_term([variable], additional_parameter)
 
-    assert test_system.get_parameters() == [parameter, additional_parameter]
-    assert test_system.get_variables() == [variable]
-    assert test_system._dynamical_equations == {
+    new_system = test_system.add_term([variable], additional_parameter)
+
+    assert new_system is not test_system
+    assert new_system.get_parameters() == [parameter, additional_parameter]
+    assert new_system.get_variables() == [variable]
+    assert new_system._dynamical_equations == {
         variable: parameter * variable + additional_parameter
     }
+    assert test_system.get_parameters() == [parameter]
+    assert test_system._dynamical_equations == {variable: parameter * variable}
 
 
-def test_set_parameter_value(test_system):
-    test_system.set_parameter_value({parameter: 1})
+def test_set_parameter_value_returns_new_system_and_keeps_original_unchanged(
+    test_system,
+):
+    new_system = test_system.set_parameter_value({parameter: 1})
 
-    assert test_system.get_parameters() == []
-    assert test_system.get_variables() == [variable]
-    assert test_system._dynamical_equations == {variable: variable}
+    assert new_system is not test_system
+    assert new_system.get_parameters() == []
+    assert new_system.get_variables() == [variable]
+    assert new_system._dynamical_equations == {variable: variable}
+    assert test_system.get_parameters() == [parameter]
+    assert test_system._dynamical_equations == {variable: parameter * variable}
 
 
 def test_get_operator_application(test_system):
@@ -272,3 +281,22 @@ def test_get_limit_cycle_raises_when_fundamental_matrix_integration_fails(
             isostable_expansion_order=1,
             samples=samples,
         )
+
+
+def test_get_new_system_with_perturbation_variables_does_not_mutate_original(
+    numerics_adapter,
+):
+    x = sy.symbols("x")
+    p = sy.symbols("p")
+    system = DynamicalSystem(
+        SymbolicSubstitution({x: p * x}),
+        numerics_adapter=numerics_adapter,
+    )
+    original_equations = dict(system._dynamical_equations)
+
+    perturbed = system.get_new_system_with_perturbation_variables(order=1)
+
+    assert dict(system._dynamical_equations) == original_equations
+    assert list(system._dynamical_equations.keys()) == [x]
+    assert perturbed is not system
+    assert list(perturbed._dynamical_equations.keys()) == [x, sy.symbols("d_1x")]
