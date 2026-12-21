@@ -730,16 +730,11 @@ class DynamicalSystem:
             transient_solution.t_events[0][i] - transient_solution.t_events[0][i - 1]
             for i in range(1, len(transient_solution.t_events[0]))
         ]
-        for period_between_events in periods_between_events:
-            logger.debug("%s", period_between_events)
-
         period = periods_between_events[-1]
         extras.update({"period": period})
-        logger.info("period = %s", period)
 
         circular_frequency = 2 * np.pi / period
         extras.update({"circular_frequency": circular_frequency})
-        logger.info("frequency = %s", circular_frequency)
 
         sampled_period = np.linspace(0, period, samples)
 
@@ -772,7 +767,6 @@ class DynamicalSystem:
             / period
         )
         extras.update({"jacobian_trace_integral": jacobian_trace_integral})
-        logger.info("integral of Jacobian trace = %s", jacobian_trace_integral)
 
         extras.update({"fundamental_matrix": fundamental_matrix})
 
@@ -787,7 +781,6 @@ class DynamicalSystem:
         floquet_eigenvector = floquet_eigenvectors[nontrivial_index]
 
         extras.update({"floquet_exponents": floquet_exponents})
-        logger.info("Floquet exponents = %s", floquet_exponents)
 
         isostable_expansion[1] = np.real(
             np.array(
@@ -921,7 +914,6 @@ class DynamicalSystem:
 
         # compute Jacobian at fixed point "fp[0]"
         df = self._jacobian.doit().subs(fp[0]).subs(params)
-        logger.debug("%s", df)
         df_np = np.array(df).astype(np.float64)
 
         # compute eigenvalues and left eigenvector numerically

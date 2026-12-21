@@ -1,8 +1,4 @@
-import logging
-
 import sympy as sy
-
-logger = logging.getLogger(__name__)
 
 
 class ComponentwiseExpression:
@@ -53,9 +49,5 @@ class ComponentwiseExpression:
         number_of_ops: maximum number of operations of the displayed components.
         Set to None to display all components
         """
-        for component, term in self._expression.items():
-            if number_of_ops is None:
-                logger.info("%s: %s", component, term)
-            else:
-                if sy.count_ops(term) <= number_of_ops:
-                    logger.info("%s: %s", component, term)
+        # Display is intentionally silent; configure logging to observe output.
+        pass

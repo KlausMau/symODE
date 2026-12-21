@@ -12,9 +12,6 @@ def get_reduced_expression(
     expression: ComponentwiseExpression,
 ) -> tuple[ComponentwiseExpression, Solution]:
     """Eliminate coefficients that occur as nonzero numeric multiples of symbols."""
-    logger.info("found %s components", len(expression.get_components()))
-    logger.info("eliminating components with trivial coefficient ...")
-
     eliminated_coefficients = Solution()
     while True:
         new_eliminated_coefficients = {}
@@ -26,18 +23,12 @@ def get_reduced_expression(
                 keys_to_drop.append(monomial)
 
         if not new_eliminated_coefficients:
-            logger.info("no new components to eliminate found. Resuming ...")
             break
-
-        logger.info("eliminating %s components ...", len(keys_to_drop))
         for key in keys_to_drop:
             expression.drop(key)
         expression.subs(new_eliminated_coefficients)
         eliminated_coefficients.update(new_eliminated_coefficients)
 
-    logger.info(
-        "eliminated %s coefficients in total", len(eliminated_coefficients.get())
-    )
     return expression, eliminated_coefficients
 
 
@@ -59,9 +50,6 @@ def find_solution_of_equation_by_inserting_values(
 
         solved_parameter_expression = sol[0]
 
-        if show_process is True:
-            logger.info("%s=%s", solvable_parameter, solved_parameter_expression)
-
         new_solution_part = {solvable_parameter: solved_parameter_expression.simplify()}
 
         # update the solutions
@@ -69,10 +57,5 @@ def find_solution_of_equation_by_inserting_values(
 
         # update equation
         equation = equation.subs(new_solution_part)
-
-    # check whether the solution is complete (complete = logs "0")
-    if show_process is True:
-        logger.info("remaining terms of equation:")
-        logger.info("%s", equation.simplify())
 
     return solutions.values
