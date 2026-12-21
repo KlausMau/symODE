@@ -365,3 +365,59 @@ def test_is_darboux_polynomial_zero(numerics_adapter):
 
     assert is_darboux is False
     assert cofactor is None
+
+
+def test_is_darboux_polynomial_with_parameters(numerics_adapter):
+    x, a = sy.symbols("x a")
+    system = DynamicalSystem(
+        SymbolicSubstitution({x: a * x}),
+        numerics_adapter=numerics_adapter,
+    )
+
+    is_darboux, cofactor = system.is_darboux_polynomial(x)
+
+    assert is_darboux is True
+    assert cofactor == a
+
+
+def test_is_darboux_polynomial_higher_degree(numerics_adapter):
+    x = sy.symbols("x")
+    system = DynamicalSystem(
+        SymbolicSubstitution({x: x}),
+        numerics_adapter=numerics_adapter,
+    )
+
+    is_darboux, cofactor = system.is_darboux_polynomial(x**3)
+
+    assert is_darboux is True
+    assert cofactor == 3
+
+
+def test_is_darboux_polynomial_negative_2d(numerics_adapter):
+    x, y = sy.symbols("x y")
+    system = DynamicalSystem(
+        SymbolicSubstitution({x: y, y: -x}),
+        numerics_adapter=numerics_adapter,
+    )
+
+    is_darboux, cofactor = system.is_darboux_polynomial(x)
+
+    assert is_darboux is False
+    assert cofactor is None
+
+
+def test_is_darboux_polynomial_3d_from_catalogue(numerics_adapter):
+    from symode.systems_catalogue import isostable_3d
+
+    equations = isostable_3d()
+    system = DynamicalSystem(equations, numerics_adapter=numerics_adapter)
+
+    psi_1 = next(var for var in system.get_variables() if var.name == "psi_1")
+    kappa_1 = next(
+        param for param in system.get_parameters() if param.name == "kappa_1"
+    )
+
+    is_darboux, cofactor = system.is_darboux_polynomial(psi_1)
+
+    assert is_darboux is True
+    assert cofactor == kappa_1
