@@ -1,15 +1,19 @@
+import logging
+
 import sympy as sy
 
 from symode.componentwise_expression import ComponentwiseExpression
 from symode.solution import Solution
+
+logger = logging.getLogger(__name__)
 
 
 def get_reduced_expression(
     expression: ComponentwiseExpression,
 ) -> tuple[ComponentwiseExpression, Solution]:
     """Eliminate coefficients that occur as nonzero numeric multiples of symbols."""
-    print(f"found {len(expression.get_components())} components")
-    print("eliminating components with trivial coefficient ...")
+    logger.info("found %s components", len(expression.get_components()))
+    logger.info("eliminating components with trivial coefficient ...")
 
     eliminated_coefficients = Solution()
     while True:
@@ -22,16 +26,18 @@ def get_reduced_expression(
                 keys_to_drop.append(monomial)
 
         if not new_eliminated_coefficients:
-            print("no new components to eliminate found. Resuming ...")
+            logger.info("no new components to eliminate found. Resuming ...")
             break
 
-        print(f"eliminating {len(keys_to_drop)} components ...")
+        logger.info("eliminating %s components ...", len(keys_to_drop))
         for key in keys_to_drop:
             expression.drop(key)
         expression.subs(new_eliminated_coefficients)
         eliminated_coefficients.update(new_eliminated_coefficients)
 
-    print(f"eliminated {len(eliminated_coefficients.get())} coefficients in total")
+    logger.info(
+        "eliminated %s coefficients in total", len(eliminated_coefficients.get())
+    )
     return expression, eliminated_coefficients
 
 
@@ -48,13 +54,13 @@ def find_solution_of_equation_by_inserting_values(
         sol = sy.solve(equation.subs({variable: variable_value}), solvable_parameter)
 
         if not sol:
-            print(f"No solution found for {solvable_parameter}")
+            logger.warning("No solution found for %s", solvable_parameter)
             return solutions.values
 
         solved_parameter_expression = sol[0]
 
         if show_process is True:
-            print(f"{solvable_parameter}={solved_parameter_expression}")
+            logger.info("%s=%s", solvable_parameter, solved_parameter_expression)
 
         new_solution_part = {solvable_parameter: solved_parameter_expression.simplify()}
 
@@ -64,9 +70,9 @@ def find_solution_of_equation_by_inserting_values(
         # update equation
         equation = equation.subs(new_solution_part)
 
-    # check whether the solution is complete (complete = prints "0")
+    # check whether the solution is complete (complete = logs "0")
     if show_process is True:
-        print("remaining terms of equation:")
-        print(equation.simplify())
+        logger.info("remaining terms of equation:")
+        logger.info("%s", equation.simplify())
 
     return solutions.values
