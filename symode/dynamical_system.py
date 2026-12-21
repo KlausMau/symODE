@@ -193,6 +193,50 @@ class DynamicalSystem:
         """Return the Koopman operator applied to an observable."""
         return self.get_time_derivative_of_observable(observable) - lambda_ * observable
 
+    def is_darboux_polynomial(self, polynomial: sy.Expr) -> tuple[bool, sy.Expr | None]:
+        """check whether "polynomial" is a Darboux polynomial of the system
+
+        A polynomial f is a Darboux polynomial if its time derivative along the
+        vector field is divisible by f itself:
+
+            df/dt = k * f
+
+        The polynomial k is called the cofactor. The zero polynomial and
+        constants are not considered Darboux polynomials.
+
+        Parameters
+        ----------
+        polynomial : sy.Expr
+            The polynomial to check.
+
+        Returns
+        -------
+        tuple[bool, sy.Expr | None]
+            (True, cofactor) if "polynomial" is a Darboux polynomial, where
+            "cofactor" is the polynomial k with df/dt = k * f.
+            (False, None) otherwise.
+
+        Examples
+        --------
+        >>> x, y = sy.symbols("x y")
+        >>> system = DynamicalSystem({x: y, y: -x})
+        >>> system.is_darboux_polynomial(x**2 + y**2)
+        (True, 0)
+        """
+        if polynomial == 0:
+            return False, None
+
+        if sy.Poly(polynomial, *self._variables).total_degree() == 0:
+            return False, None
+
+        time_derivative = self.get_time_derivative_of_observable(polynomial)
+        quotient, remainder = sy.div(time_derivative, polynomial, *self._variables)
+
+        if sy.expand(remainder) == 0:
+            return True, sy.expand(quotient)
+
+        return False, None
+
     def get_commutator_to_linear_transformation(
         self, linear_transformation: sy.Matrix
     ) -> dict[sy.Symbol, sy.Expr]:
