@@ -14,7 +14,7 @@ def create_componentwise_expression_with_monomial_bases_from_polynomial_expressi
     polynomial = sy.Poly(expression, *variables)
     for monomial, coefficient in polynomial.terms():
         monomial_expression = sy.prod(
-            variable**power for variable, power in zip(variables, monomial)
+            variable**power for variable, power in zip(variables, monomial, strict=True)
         )
         coefficients[monomial_expression] = coefficient
 
@@ -37,7 +37,8 @@ def create_parametrized_polynomial(
     polynomial = sum(
         coefficient_symbols[exponents]
         * sy.prod(
-            variable**exponent for variable, exponent in zip(variables, exponents)
+            variable**exponent
+            for variable, exponent in zip(variables, exponents, strict=True)
         )
         for exponents in exponent_tuples
     )
@@ -51,7 +52,7 @@ def create_parametrized_polynomial(
 
 def get_coefficients_of_trigonometric_expression(
     equation: sy.Expr, variable: sy.Symbol, order_of_trigonometrics: int
-):
+) -> list[sy.Expr]:
     """returns the coefficients of an expression with sin and cos"""
     # transform products of sin and cos to sums of sin and cos
     equation = TR10(equation)

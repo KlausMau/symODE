@@ -40,7 +40,7 @@ def find_solution_of_equation_by_inserting_values(
     variable: sy.Symbol,
     value_parameter_list: dict[sy.Symbol, sy.Expr],
     show_process: bool = False,
-):
+) -> dict[sy.Symbol, sy.Expr]:
     """returns the solution of the equation by inserting the given values"""
     solutions = Solution()
 
