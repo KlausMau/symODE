@@ -300,3 +300,68 @@ def test_get_new_system_with_perturbation_variables_does_not_mutate_original(
     assert list(system._dynamical_equations.keys()) == [x]
     assert perturbed is not system
     assert list(perturbed._dynamical_equations.keys()) == [x, sy.symbols("d_1x")]
+
+
+def test_is_darboux_polynomial_positive_1d(numerics_adapter):
+    x = sy.symbols("x")
+    system = DynamicalSystem(
+        SymbolicSubstitution({x: x}),
+        numerics_adapter=numerics_adapter,
+    )
+
+    is_darboux, cofactor = system.is_darboux_polynomial(x)
+
+    assert is_darboux is True
+    assert cofactor == 1
+
+
+def test_is_darboux_polynomial_negative_1d(numerics_adapter):
+    x = sy.symbols("x")
+    system = DynamicalSystem(
+        SymbolicSubstitution({x: x + 1}),
+        numerics_adapter=numerics_adapter,
+    )
+
+    is_darboux, cofactor = system.is_darboux_polynomial(x)
+
+    assert is_darboux is False
+    assert cofactor is None
+
+
+def test_is_darboux_polynomial_positive_2d(numerics_adapter):
+    x, y = sy.symbols("x y")
+    system = DynamicalSystem(
+        SymbolicSubstitution({x: y, y: -x}),
+        numerics_adapter=numerics_adapter,
+    )
+
+    is_darboux, cofactor = system.is_darboux_polynomial(x**2 + y**2)
+
+    assert is_darboux is True
+    assert cofactor == 0
+
+
+def test_is_darboux_polynomial_constant(numerics_adapter):
+    x = sy.symbols("x")
+    system = DynamicalSystem(
+        SymbolicSubstitution({x: x}),
+        numerics_adapter=numerics_adapter,
+    )
+
+    is_darboux, cofactor = system.is_darboux_polynomial(1)
+
+    assert is_darboux is False
+    assert cofactor is None
+
+
+def test_is_darboux_polynomial_zero(numerics_adapter):
+    x = sy.symbols("x")
+    system = DynamicalSystem(
+        SymbolicSubstitution({x: x}),
+        numerics_adapter=numerics_adapter,
+    )
+
+    is_darboux, cofactor = system.is_darboux_polynomial(0)
+
+    assert is_darboux is False
+    assert cofactor is None
