@@ -43,7 +43,7 @@ class ComponentwiseExpression:
         }
         self._prune()
 
-    def show(self, number_of_ops=None) -> None:
+    def show(self, number_of_ops: int | None = None) -> None:
         """
         displays the components of the expression.
         number_of_ops: maximum number of operations of the displayed components.

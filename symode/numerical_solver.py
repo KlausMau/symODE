@@ -1,7 +1,9 @@
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
+from typing import Any
 
 import numba as nb
 import sympy as sy
+from numpy.typing import NDArray
 from scipy.integrate import cumulative_trapezoid, solve_ivp, trapezoid
 from sympy.utilities.lambdify import lambdify
 
@@ -29,7 +31,7 @@ class NumericalInitialValueProblemSolver:
             nopython=True,
         )
 
-        def f_odeint(_, state, parameters):
+        def f_odeint(_: float, state: NDArray, parameters: Sequence[float]) -> NDArray:
             arguments = list(state) + list(parameters)
             return f_auto(*arguments)
 
@@ -37,12 +39,12 @@ class NumericalInitialValueProblemSolver:
 
     def solve(
         self,
-        t_span,
-        state0,
-        parameter_values,
-        max_step=0.01,
-        **kwargs,
-    ):
+        t_span: tuple[float, float],
+        state0: NDArray,
+        parameter_values: dict[sy.Symbol, float],
+        max_step: float = 0.01,
+        **kwargs: Any,
+    ) -> Any:
         parameter_values_list = [parameter_values[p] for p in self._parameters]
         return solve_ivp(
             self._f_odeint,
@@ -68,9 +70,9 @@ class NumericsAdapter:
         )
 
     @staticmethod
-    def integrate_trapezoid(values, time):
+    def integrate_trapezoid(values: NDArray, time: NDArray) -> float:
         return trapezoid(values, time)
 
     @staticmethod
-    def integrate_cumulative_trapezoid(values, time):
+    def integrate_cumulative_trapezoid(values: NDArray, time: NDArray) -> NDArray:
         return cumulative_trapezoid(values, time, initial=0)
