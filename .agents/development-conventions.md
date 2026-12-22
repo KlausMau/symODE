@@ -19,7 +19,7 @@ Write the description in English. Reference to an issue is not mandatory. Fixed 
 No reference to checks in the description.
 
 ## Pull requests
-Each PR consists of exactly one commit, based on the current remote `main`.
+Each PR consists of exactly one commit, based on the current remote `main`. After code changes during the PR, update the PR description to match the final state of the code.
 
 ## Verifications
 All verifications that run in CI should be run locally before committing.
