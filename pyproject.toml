@@ -44,7 +44,7 @@ interactive = [
 target-version = "py312"
 
 [tool.ruff.lint]
-select = ["E4", "E7", "E9", "F", "I", "UP", "B", "T20"]
+select = ["E4", "E7", "E9", "F", "I", "UP", "B", "T20", "D100", "D101", "D102", "D103"]
 ignore = ["E741"]  # ambiguous names are meaningful math symbols in this project
 
 [tool.ruff.lint.per-file-ignores]
