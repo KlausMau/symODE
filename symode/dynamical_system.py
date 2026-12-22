@@ -5,6 +5,7 @@ differential equations.
 
 import copy
 import itertools
+import logging
 from typing import Any, Literal, NewType
 
 import numpy as np
@@ -15,6 +16,8 @@ from sympy.utilities import lambdify
 from symode import systems_catalogue
 from symode.numerical_solver import NumericsAdapter
 
+logger = logging.getLogger(__name__)
+
 NumericSubstitution = NewType("NumericSubstitution", dict[sy.Symbol, float])
 SymbolicSubstitution = NewType("SymbolicSubstitution", dict[sy.Symbol, sy.Expr])
 
@@ -24,7 +27,7 @@ def get_dynamical_equations_from_catalogue(
 ) -> SymbolicSubstitution:
     """returns a dynamical equations dictionary if "name" is found in the catalogue"""
     if hasattr(systems_catalogue, name) is False:
-        print(f"{name} is not in the catalogue.")
+        logger.warning(f"{name} is not in the catalogue.")
         return SymbolicSubstitution({})
 
     dynamical_equations_builder = getattr(systems_catalogue, name)
@@ -627,7 +630,6 @@ class DynamicalSystem:
             states = np.concatenate((states, sol.y), axis=1)
             time = np.concatenate((time, sol.t))
 
-            # print('event found at t=' + str(Time[-1]))
             n += 1
 
             # store event index
@@ -700,16 +702,11 @@ class DynamicalSystem:
             transient_solution.t_events[0][i] - transient_solution.t_events[0][i - 1]
             for i in range(1, len(transient_solution.t_events[0]))
         ]
-        for period_between_events in periods_between_events:
-            print(period_between_events)
-
         period = periods_between_events[-1]
         extras.update({"period": period})
-        print(f"period = {period}")
 
         circular_frequency = 2 * np.pi / period
         extras.update({"circular_frequency": circular_frequency})
-        print(f"frequency = {circular_frequency}")
 
         sampled_period = np.linspace(0, period, samples)
 
@@ -742,7 +739,6 @@ class DynamicalSystem:
             / period
         )
         extras.update({"jacobian_trace_integral": jacobian_trace_integral})
-        print(f"integral of Jacobian trace = {jacobian_trace_integral}")
 
         extras.update({"fundamental_matrix": fundamental_matrix})
 
@@ -757,7 +753,6 @@ class DynamicalSystem:
         floquet_eigenvector = floquet_eigenvectors[nontrivial_index]
 
         extras.update({"floquet_exponents": floquet_exponents})
-        print(f"Floquet exponents = {floquet_exponents}")
 
         isostable_expansion[1] = np.real(
             np.array(
@@ -881,7 +876,7 @@ class DynamicalSystem:
         """
 
         if self._dimension != 2:
-            print("This works only for 2-dimensional systems!")
+            logger.warning("This works only for 2-dimensional systems!")
             return None
 
         # compute fixed points
@@ -891,14 +886,13 @@ class DynamicalSystem:
 
         # compute Jacobian at fixed point "fp[0]"
         df = self._jacobian.doit().subs(fp[0]).subs(params)
-        print(df)
         df_np = np.array(df).astype(np.float64)
 
         # compute eigenvalues and left eigenvector numerically
         eigenvalues, eigenvectors = np.linalg.eig(np.transpose(df_np))
 
         if np.imag(eigenvalues[0]) == 0:
-            print("This function works only for fixed points of focus type!")
+            logger.warning("This function works only for fixed points of focus type!")
             return None
 
         p = eigenvectors[0, 0]
@@ -930,7 +924,9 @@ class DynamicalSystem:
         """
 
         if self._dimension != 2:
-            print("This function is still only implemented for 2-dimensional systems.")
+            logger.warning(
+                "This function is still only implemented for 2-dimensional systems."
+            )
             return []
 
         # new DynamicalSystem with fixed parameters

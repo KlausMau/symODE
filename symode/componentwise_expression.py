@@ -1,4 +1,8 @@
+import logging
+
 import sympy as sy
+
+logger = logging.getLogger(__name__)
 
 
 class ComponentwiseExpression:
@@ -51,7 +55,7 @@ class ComponentwiseExpression:
         """
         for component, term in self._expression.items():
             if number_of_ops is None:
-                print(f"{component}: {term}")
+                logger.info("%s: %s", component, term)
             else:
                 if sy.count_ops(term) <= number_of_ops:
-                    print(f"{component}: {term}")
+                    logger.info("%s: %s", component, term)
