@@ -1,10 +1,11 @@
 # Agents.md — symODE
 
-Dieses Repository enthält keine separaten Agenten-Anweisungen. Alle relevanten Informationen stehen an zentraler Stelle:
+This repository contains no separate agent instructions. All relevant information is centralized:
 
-- **Entwicklung** (Setup, Befehle, Checks): siehe [`README.md`](../README.md), Abschnitt „Development“.
-- **Development-Konventionen**: siehe [`.agents/development-conventions.md`](./development-conventions.md).
-- **Projekt, Abhängigkeiten, Skripte**: siehe [`pyproject.toml`](../pyproject.toml).
-- **Öffentliche API**: Paket unter [`symode/`](../symode), Einstieg [`symode/__init__.py`](../symode/__init__.py).
+- **Development** (setup, commands, checks): see [`README.md`](../README.md), section "Development".
+- **Development conventions**: see [`.agents/development-conventions.md`](./development-conventions.md).
+- **Project, dependencies, scripts**: see [`pyproject.toml`](../pyproject.toml).
+- **Public API**: package under [`symode/`](../symode), entry point [`symode/__init__.py`](../symode/__init__.py).
+- **GitHub remote**: https://github.com/KlausMau/symODE
 
-Wie du Änderungen lokal verifizierst, steht in der [`README.md`](../README.md) unter „Development“.
+How to verify changes locally is described in the [`README.md`](../README.md) under "Development".

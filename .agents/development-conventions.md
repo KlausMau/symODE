@@ -1,31 +1,31 @@
-# Development-Konventionen
+# Development Conventions
 
-## Branch-Namen
-Einzige erlaubte Präfixe: `feature/` oder `refactor/`, gefolgt von einer kurzen Beschreibung mit Bindestrichen, z. B. `feature/add-limit-cycle` oder `refactor/get-isochrones`.
+## Branch names
+Allowed prefixes only: `feature/` or `refactor/`, followed by a short description with hyphens, e.g. `feature/add-limit-cycle` or `refactor/get-isochrones`.
 
-## Commit-Messages
-Präfix abhängig vom Branch: `feature:` oder `refactor:`. Betreffzeile im Imperativ, maximal 50 Zeichen, z. B. `feature: Add limit cycle support`.
+## Commit messages
+Prefix depending on the branch: `feature:` or `refactor:`. Subject line in imperative mood, max 50 characters, e.g. `feature: Add limit cycle support`.
 
-## Sprache
-Durchgehend Englisch für Code, Kommentare, Commits und Dokumentation. Mathematische Eigennamen und Fachtermini bleiben erhalten (z. B. `eigenvalue`, `isochrone`).
+## Language
+English throughout for code, comments, commits, and documentation. Mathematical proper names and technical terms are preserved (e.g. `eigenvalue`, `isochrone`).
 
-## PR-Descriptions
-Verweis auf ein Issue nicht verpflichtend. Feste Struktur:
+## PR descriptions
+Reference to an issue is not mandatory. Fixed structure:
 
-1. **Why** – Satzform, maximal 3 Sätze.
-2. **What** – stichpunktartig.
-3. **Breaking changes** – stichpunktartig.
+1. **Why** — sentence form, max 3 sentences.
+2. **What** — bullet points.
+3. **Breaking changes** — bullet points.
 
-Kein Verweis auf Checks in der Beschreibung.
+No reference to checks in the description.
 
-## Verifikationen
-Alle Verifikationen, die auch in der CI laufen, sollen vor dem Commit lokal durchgeführt werden.
+## Verifications
+All verifications that run in CI should be run locally before committing.
 
 ## Tests
-Keine Pflicht, aber starker Anreiz. Neue Features sollen mit Tests kommen. Bei Refactors prüfen, ob bestehende Tests das Risiko auffangen; falls nicht, neue Tests für mögliche Seiteneffekte schreiben. Nicht auf Krampf neue Tests hinzufügen, wenn es zu Duplikaten bestehender Testfälle käme.
+No obligation, but a strong incentive. New features should come with tests. For refactors, check whether existing tests cover the risk; if not, write new tests for possible side effects. Do not force new tests if they would duplicate existing test cases.
 
-## Typisierung
-`mypy` gilt strikt für neuen Code. Type-Hints sind auch bei privaten Methoden erwünscht.
+## Typing
+`mypy` applies strictly to new code. Type hints are also desired for private methods.
 
-## Abhängigkeiten
-Neue Python-Pakete nur nach Rücksprache hinzufügen. Die `uv.lock` zu erneuern ist ein separater Task.
+## Dependencies
+Add new Python packages only after consultation. Updating `uv.lock` is a separate task.
