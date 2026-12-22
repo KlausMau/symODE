@@ -27,7 +27,7 @@ def get_dynamical_equations_from_catalogue(
 ) -> SymbolicSubstitution:
     """returns a dynamical equations dictionary if "name" is found in the catalogue"""
     if hasattr(systems_catalogue, name) is False:
-        logger.warning("%s is not in the catalogue.", name)
+        logger.warning(f"{name} is not in the catalogue.")
         return SymbolicSubstitution({})
 
     dynamical_equations_builder = getattr(systems_catalogue, name)

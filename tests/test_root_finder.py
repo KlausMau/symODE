@@ -1,3 +1,5 @@
+import logging
+
 import sympy as sy
 
 from symode.componentwise_expression import ComponentwiseExpression
@@ -29,14 +31,16 @@ def test_get_reduced_expression_eliminates_numeric_symbol_coefficients_and_leave
     assert reduced_expression.get_components() == {y: 2 * b + 1}
 
 
-def test_find_solution_of_equation_by_inserting_values():
+def test_find_solution_of_equation_by_inserting_values(caplog):
     a, x = sy.symbols("a x")
 
-    solution = find_solution_of_equation_by_inserting_values(
-        a * x - 4, x, {a: 2}, show_process=True
-    )
+    with caplog.at_level(logging.INFO):
+        solution = find_solution_of_equation_by_inserting_values(
+            a * x - 4, x, {a: 2}, show_process=True
+        )
 
     assert solution == {a: 2}
+    assert "a=2" in caplog.text
 
 
 def test_find_solution_of_equation_returns_partial_solution_when_unsolved(caplog):
