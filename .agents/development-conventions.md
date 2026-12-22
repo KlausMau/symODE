@@ -10,13 +10,16 @@ Prefix depending on the branch: `feature:` or `refactor:`. Subject line in imper
 English throughout for code, comments, commits, and documentation. Mathematical proper names and technical terms are preserved (e.g. `eigenvalue`, `isochrone`).
 
 ## PR descriptions
-Reference to an issue is not mandatory. Fixed structure:
+Write the description in English. Reference to an issue is not mandatory. Fixed structure:
 
 1. **Why** — sentence form, max 3 sentences.
 2. **What** — bullet points.
-3. **Breaking changes** — bullet points.
+3. **Breaking changes** — bullet points. Omit this section if there are no breaking changes.
 
 No reference to checks in the description.
+
+## Pull requests
+Each PR consists of exactly one commit, based on the current remote `main`.
 
 ## Verifications
 All verifications that run in CI should be run locally before committing.
