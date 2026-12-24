@@ -15,11 +15,11 @@ from sympy.utilities import lambdify
 
 from symode import systems_catalogue
 from symode.numerical_solver import NumericsAdapter
+from symode.vector_field import SymbolicSubstitution, VectorField
 
 logger = logging.getLogger(__name__)
 
 NumericSubstitution = NewType("NumericSubstitution", dict[sy.Symbol, float])
-SymbolicSubstitution = NewType("SymbolicSubstitution", dict[sy.Symbol, sy.Expr])
 
 
 def get_dynamical_equations_from_catalogue(
@@ -66,9 +66,11 @@ class DynamicalSystem:
                 dynamical_equations, **params
             )
 
-        self._dynamical_equations = SymbolicSubstitution(dict(dynamical_equations))
+        self._vector_field = VectorField(
+            SymbolicSubstitution(dict(dynamical_equations))
+        )
         self._numerics_adapter = numerics_adapter
-        self._set_attributes_from_dynamical_equations()
+        self._setup_numerics()
 
     def __str__(self) -> str:
         return self.get_dynamical_equations_in_latex()
@@ -79,24 +81,35 @@ class DynamicalSystem:
         """returns a mapping between symbolds and their indexed counterpart"""
         return {symbol: sy.symbols(f"{symbol}_{index}") for symbol in symbols}
 
-    def _set_attributes_from_dynamical_equations(self) -> None:
-        """sets the attributes of the dynamical system based on the dynamical equations"""
-        self._variables = list(self._dynamical_equations.keys())
-        self._variables.sort(key=str)
+    @property
+    def _dynamical_equations(self) -> SymbolicSubstitution:
+        return self._vector_field._dynamical_equations
 
-        self._dimension = len(self._variables)
+    @_dynamical_equations.setter
+    def _dynamical_equations(self, value: SymbolicSubstitution) -> None:
+        self._vector_field._dynamical_equations = value
 
-        all_symbols = sy.Matrix(list(self._dynamical_equations.values())).free_symbols
-        self._parameters = list(set(all_symbols) - set(self._variables))
-        self._parameters.sort(key=str)
+    @property
+    def _variables(self) -> list[sy.Symbol]:
+        return self._vector_field._variables
 
+    @property
+    def _dimension(self) -> int:
+        return self._vector_field._dimension
+
+    @property
+    def _parameters(self) -> list[sy.Symbol]:
+        return self._vector_field._parameters
+
+    def _setup_numerics(self) -> None:
+        """sets up the numerical solver and symbolic derivatives"""
         self._jacobian = self._calculate_jacobian()
         self._hessian = self._calculate_hessian()
         self._numerical_solver = (
             self._numerics_adapter.create_initial_value_problem_solver(
-                self._dynamical_equations,
-                self._variables,
-                self._parameters,
+                self._vector_field._dynamical_equations,
+                self._vector_field._variables,
+                self._vector_field._parameters,
             )
         )
 
@@ -110,11 +123,11 @@ class DynamicalSystem:
 
     def get_variables(self) -> list[sy.Symbol]:
         """returns variables of the system"""
-        return self._variables
+        return self._vector_field.get_variables()
 
     def get_parameters(self) -> list[sy.Symbol]:
         """returns parameters of the system"""
-        return self._parameters
+        return self._vector_field.get_parameters()
 
     # symbolic features
 
