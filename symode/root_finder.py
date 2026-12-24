@@ -1,3 +1,5 @@
+"""Utilities to reduce and solve symbolic equations."""
+
 import logging
 
 import sympy as sy

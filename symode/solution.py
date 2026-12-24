@@ -1,3 +1,5 @@
+"""Store and incrementally update symbolic parameter values."""
+
 import sympy as sy
 
 
@@ -8,6 +10,7 @@ class Solution:
         self.values = {} if values is None else values
 
     def get(self) -> dict[sy.Symbol, sy.Expr]:
+        """Return the stored parameter values."""
         return self.values
 
     def update(self, new_solution_part: dict[sy.Symbol, sy.Expr]) -> None:
