@@ -1,3 +1,5 @@
+"""Factories for observables and their adjoint equations."""
+
 import sympy as sy
 
 from symode.dynamical_system import DynamicalSystem

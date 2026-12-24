@@ -1,3 +1,5 @@
+"""Factory functions for componentwise expressions."""
+
 import itertools
 
 import sympy as sy

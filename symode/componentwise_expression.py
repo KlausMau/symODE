@@ -1,3 +1,5 @@
+"""Represent and manipulate SymPy expressions as a sum of components."""
+
 import logging
 
 import sympy as sy
