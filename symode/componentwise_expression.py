@@ -18,7 +18,7 @@ class ComponentwiseExpression:
         self._prune()
 
     def _prune(self) -> None:
-        """removes all components that have a coefficient of zero"""
+        """Removes all components that have a coefficient of zero"""
         self._expression = {
             component: term
             for component, term in self._expression.items()
@@ -38,11 +38,11 @@ class ComponentwiseExpression:
         return set().union(*(value.free_symbols for value in self._expression.values()))
 
     def sum_up(self) -> sy.Expr:
-        """returns the full SymPy expression"""
+        """Returns the full SymPy expression"""
         return sum(component * term for component, term in self._expression.items())
 
     def subs(self, substitutions: dict[sy.Expr, sy.Expr]) -> None:
-        """substitutes one expression for another in bases and coefficients"""
+        """Substitutes one expression for another in bases and coefficients"""
         self._expression = {
             component.subs(substitutions): term.subs(substitutions).cancel()
             for component, term in self._expression.items()
@@ -51,7 +51,7 @@ class ComponentwiseExpression:
 
     def show(self, number_of_ops: int | None = None) -> None:
         """
-        displays the components of the expression.
+        Displays the components of the expression.
         number_of_ops: maximum number of operations of the displayed components.
         Set to None to display all components
         """

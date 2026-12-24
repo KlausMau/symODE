@@ -55,7 +55,7 @@ def create_parametrized_polynomial(
 def get_coefficients_of_trigonometric_expression(
     equation: sy.Expr, variable: sy.Symbol, order_of_trigonometrics: int
 ) -> list[sy.Expr]:
-    """returns the coefficients of an expression with sin and cos"""
+    """Returns the coefficients of an expression with sin and cos"""
     # transform products of sin and cos to sums of sin and cos
     equation = TR10(equation)
 
