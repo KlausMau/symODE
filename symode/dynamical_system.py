@@ -666,6 +666,38 @@ class DynamicalSystem:
 
         return states[:, : events_idx[-1]], time[: events_idx[-1]], events_idx[:-1]
 
+    def _limit_cycle_from_transient(
+        self,
+        state0: NDArray,
+        t_eq: float,
+        parameter_values: NumericSubstitution,
+        event: Any,
+        **kwargs: Any,
+    ) -> tuple[NDArray, float, dict]:
+        """integrate until the event, return the state on the limit cycle and the period"""
+        transient_solution = self.get_trajectories(
+            (0.0, t_eq), state0, parameter_values, t_eval=[t_eq], events=event, **kwargs
+        )
+        if transient_solution.y_events is None or transient_solution.t_events is None:
+            raise NotImplementedError(
+                "No stable limit cycle found for given system and parameter values. If you are confident that a stable limit cycle should exist, check the event function and the initial state."
+            )
+
+        state0_on_limit_cycle = transient_solution.y_events[0][-1]
+
+        periods_between_events = [
+            transient_solution.t_events[0][i] - transient_solution.t_events[0][i - 1]
+            for i in range(1, len(transient_solution.t_events[0]))
+        ]
+        for period_between_events in periods_between_events:
+            logger.debug("%s", period_between_events)
+
+        period = periods_between_events[-1]
+        extras = {"period": period}
+        logger.info("period = %s", period)
+
+        return state0_on_limit_cycle, period, extras
+
     def get_limit_cycle(
         self,
         parameter_values: NumericSubstitution,
@@ -686,24 +718,9 @@ class DynamicalSystem:
         extras:     additional information
         """
         event.terminal = False
-        extras = {}
-
-        transient_solution = self.get_trajectories(
-            (0.0, t_eq), state0, parameter_values, t_eval=[t_eq], events=event, **kwargs
+        state0_on_limit_cycle, period, extras = self._limit_cycle_from_transient(
+            state0, t_eq, parameter_values, event, **kwargs
         )
-        if transient_solution.y_events is None or transient_solution.t_events is None:
-            raise NotImplementedError(
-                "No stable limit cycle found for given system and parameter values. If you are confident that a stable limit cycle should exist, check the event function and the initial state."
-            )
-
-        state0_on_limit_cycle = transient_solution.y_events[0][-1]
-
-        periods_between_events = [
-            transient_solution.t_events[0][i] - transient_solution.t_events[0][i - 1]
-            for i in range(1, len(transient_solution.t_events[0]))
-        ]
-        period = periods_between_events[-1]
-        extras.update({"period": period})
 
         circular_frequency = 2 * np.pi / period
         extras.update({"circular_frequency": circular_frequency})
